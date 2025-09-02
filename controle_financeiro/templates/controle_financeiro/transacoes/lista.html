@@ -1,0 +1,107 @@
+{% extends 'controle_financeiro/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-2">
+    <h1 class="page-title mb-0">Transações</h1>
+    <a href="{% url 'criar_transacao' %}" class="btn">Nova Transação</a>
+</div>
+
+<div class="card mb-2">
+    <div class="card-header">
+        <h3 class="mb-0">Filtros</h3>
+    </div>
+    <div class="card-body">
+        <form method="get">
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="id_tipo" class="form-label">Tipo</label>
+                        <select name="tipo" id="id_tipo" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="R" {% if filtros.tipo == 'R' %}selected{% endif %}>Receitas</option>
+                            <option value="D" {% if filtros.tipo == 'D' %}selected{% endif %}>Despesas</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="id_status" class="form-label">Status</label>
+                        <select name="status" id="id_status" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="P" {% if filtros.status == 'P' %}selected{% endif %}>Pago/Recebido</option>
+                            <option value="A" {% if filtros.status == 'A' %}selected{% endif %}>A pagar/receber</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="id_data_inicio" class="form-label">Data Início</label>
+                        <input type="date" name="data_inicio" id="id_data_inicio" class="form-control" value="{{ filtros.data_inicio|date:'Y-m-d' }}">
+                    </div>
+                </div>
+                
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="id_data_fim" class="form-label">Data Fim</label>
+                        <input type="date" name="data_fim" id="id_data_fim" class="form-control" value="{{ filtros.data_fim|date:'Y-m-d' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-right">
+                <button type="submit" class="btn">Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if transacoes %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Conta</th>
+                            <th>Status</th>
+                            <th class="text-right">Valor</th>
+                            <th class="text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transacao in transacoes %}
+                            <tr>
+                                <td>{{ transacao.data|date:"d/m/Y" }}</td>
+                                <td>{{ transacao.descricao }}</td>
+                                <td>{{ transacao.categoria.nome|default:"Sem categoria" }}</td>
+                                <td>{{ transacao.conta.nome }}</td>
+                                <td>
+                                    {% if transacao.status == 'P' %}
+                                        <span class="text-success">Pago/Recebido</span>
+                                    {% else %}
+                                        <span class="text-warning">A pagar/receber</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right {% if transacao.tipo == 'R' %}text-success{% else %}text-danger{% endif %}">
+                                    <span class="currency">{{ transacao.valor }}</span>
+                                </td>
+                                <td class="text-right">
+                                    <a href="{% url 'editar_transacao' transacao.id %}" class="btn btn-sm btn-secondary">Editar</a>
+                                    <a href="{% url 'excluir_transacao' transacao.id %}" class="btn btn-sm btn-danger ml-1">Excluir</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>Nenhuma transação encontrada com os filtros selecionados.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

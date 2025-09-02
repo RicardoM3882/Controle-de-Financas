@@ -1,0 +1,111 @@
+{% extends 'controle_financeiro/base.html' %}
+
+{% block content %}
+<h1 class="page-title">Relatório Mensal Simplificado</h1>
+
+<div class="card mb-2">
+    <div class="card-header">
+        <h3 class="mb-0">Filtros</h3>
+    </div>
+    <div class="card-body">
+        <form method="get">
+            <div class="form-row">
+                <div class="form-col">
+                    <div class="form-group">
+                        <label for="id_ano" class="form-label">Ano</label>
+                        <select name="ano" id="id_ano" class="form-control">
+                            {% for ano_disponivel in anos_disponiveis %}
+                                <option value="{{ ano_disponivel }}" {% if ano_disponivel == ano %}selected{% endif %}>{{ ano_disponivel }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-right">
+                <button type="submit" class="btn">Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-2">
+    <div class="card-header">
+        <h3 class="mb-0">Receitas e Despesas por Mês - {{ ano }}</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Mês</th>
+                        <th class="text-right">Receitas</th>
+                        <th class="text-right">Despesas</th>
+                        <th class="text-right">Saldo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dado in dados_mensais %}
+                        <tr>
+                            <td>{{ dado.nome_mes }}</td>
+                            <td class="text-right text-success">R$ {{ dado.receitas|floatformat:2 }}</td>
+                            <td class="text-right text-danger">R$ {{ dado.despesas|floatformat:2 }}</td>
+                            <td class="text-right {% if dado.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                R$ {{ dado.saldo|floatformat:2 }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>Total Anual</th>
+                        <th class="text-right text-success">R$ {{ total_receitas|floatformat:2 }}</th>
+                        <th class="text-right text-danger">R$ {{ total_despesas|floatformat:2 }}</th>
+                        <th class="text-right {% if total_saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            R$ {{ total_saldo|floatformat:2 }}
+                        </th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="mb-0">Despesas por Categoria - {{ ano }}</h3>
+    </div>
+    <div class="card-body">
+        {% if dados_categorias %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th class="text-right">Total</th>
+                            <th class="text-right">% do Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dado in dados_categorias %}
+                            <tr>
+                                <td>{{ dado.categoria }}</td>
+                                <td class="text-right text-danger">R$ {{ dado.total|floatformat:2 }}</td>
+                                <td class="text-right">
+                                    {% if total_despesas > 0 %}
+                                        {{ dado.total|floatformat:0 }}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>Não há dados de despesas por categoria para o período selecionado.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

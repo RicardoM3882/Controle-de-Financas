@@ -1,0 +1,119 @@
+{% extends 'controle_financeiro/base.html' %}
+
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+
+<div class="dashboard-cards">
+    <div class="dashboard-card neutral">
+        <div class="dashboard-card-title">Saldo Total</div>
+        <div class="dashboard-card-value currency">{{ saldo_total }}</div>
+    </div>
+    
+    <div class="dashboard-card positive">
+        <div class="dashboard-card-title">Receitas do Mês</div>
+        <div class="dashboard-card-value currency">{{ receitas_mes }}</div>
+    </div>
+    
+    <div class="dashboard-card negative">
+        <div class="dashboard-card-title">Despesas do Mês</div>
+        <div class="dashboard-card-value currency">{{ despesas_mes }}</div>
+    </div>
+    
+    <div class="dashboard-card warning">
+        <div class="dashboard-card-title">A Receber</div>
+        <div class="dashboard-card-value currency">{{ a_receber }}</div>
+    </div>
+    
+    <div class="dashboard-card warning">
+        <div class="dashboard-card-title">A Pagar</div>
+        <div class="dashboard-card-value currency">{{ a_pagar }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="mb-0">Minhas Contas</h3>
+        <a href="{% url 'criar_conta' %}" class="btn btn-sm">Nova Conta</a>
+    </div>
+    <div class="card-body">
+        {% if contas %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th class="text-right">Saldo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for conta in contas %}
+                            <tr>
+                                <td>{{ conta.nome }}</td>
+                                <td class="text-right currency">{{ conta.saldo }}</td>
+                                <td class="text-right">
+                                    <a href="{% url 'editar_conta' conta.id %}" class="btn btn-sm btn-secondary">Editar</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>Você ainda não possui contas cadastradas.</p>
+            <a href="{% url 'criar_conta' %}" class="btn">Criar Conta</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mt-2">
+    <div class="card-header">
+        <h3 class="mb-0">Transações Recentes</h3>
+        <a href="{% url 'criar_transacao' %}" class="btn btn-sm">Nova Transação</a>
+    </div>
+    <div class="card-body">
+        {% if transacoes_recentes %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Conta</th>
+                            <th>Status</th>
+                            <th class="text-right">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transacao in transacoes_recentes %}
+                            <tr>
+                                <td>{{ transacao.data|date:"d/m/Y" }}</td>
+                                <td>{{ transacao.descricao }}</td>
+                                <td>{{ transacao.categoria.nome|default:"Sem categoria" }}</td>
+                                <td>{{ transacao.conta.nome }}</td>
+                                <td>
+                                    {% if transacao.status == 'P' %}
+                                        <span class="text-success">Pago/Recebido</span>
+                                    {% else %}
+                                        <span class="text-warning">A pagar/receber</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right {% if transacao.tipo == 'R' %}text-success{% else %}text-danger{% endif %}">
+                                    <span class="currency">{{ transacao.valor }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-right mt-1">
+                <a href="{% url 'lista_transacoes' %}" class="btn btn-secondary">Ver Todas</a>
+            </div>
+        {% else %}
+            <p>Você ainda não possui transações cadastradas.</p>
+            <a href="{% url 'criar_transacao' %}" class="btn">Criar Transação</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
